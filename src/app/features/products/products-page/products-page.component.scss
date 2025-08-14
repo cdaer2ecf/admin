@@ -1,0 +1,629 @@
+// Variáveis de design
+:root {
+  --primary-color: #1976d2;
+  --primary-light: #42a5f5;
+  --primary-dark: #1565c0;
+  --secondary-color: #424242;
+  --success-color: #4caf50;
+  --warning-color: #ff9800;
+  --error-color: #f44336;
+  --background-color: #f8fafc;
+  --surface-color: #ffffff;
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --border-color: #e0e0e0;
+  --shadow-light: 0 2px 4px rgba(0,0,0,0.1);
+  --shadow-medium: 0 4px 12px rgba(0,0,0,0.15);
+  --shadow-heavy: 0 8px 24px rgba(0,0,0,0.2);
+  --border-radius: 12px;
+  --border-radius-large: 16px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Ícones customizados
+.icon-edit,
+.icon-delete,
+.icon-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+// Ícones CSS alternativos (mais profissionais)
+.icon-edit {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    background: currentColor;
+    top: 2px;
+    right: 2px;
+    transform: rotate(45deg);
+  }
+}
+
+.icon-delete {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top: none;
+    border-radius: 0 0 3px 3px;
+    top: 4px;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    top: 2px;
+    border-radius: 1px;
+  }
+}
+
+.icon-refresh {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    border-top-color: transparent;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 4px solid currentColor;
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+    top: -1px;
+    right: 1px;
+  }
+}
+
+// Layout principal
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--background-color) 0%, #e3f2fd 100%);
+  padding: 24px;
+  display: grid;
+  gap: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    gap: 24px;
+  }
+}
+
+// Cards base
+.card {
+  background: var(--surface-color);
+  border-radius: var(--border-radius-large);
+  padding: 32px;
+  box-shadow: var(--shadow-medium);
+  border: 1px solid var(--border-color);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+  }
+
+  &:hover {
+    box-shadow: var(--shadow-heavy);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    padding: 24px;
+  }
+
+  h2 {
+    color: var(--text-primary);
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0 0 24px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+
+    @media (max-width: 768px) {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+// Seção do formulário
+.form {
+  .grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    margin-bottom: 32px;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  .col-span-2 {
+    grid-column: span 2;
+
+    @media (max-width: 1024px) {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 768px) {
+      grid-column: span 1;
+    }
+  }
+
+  // Estilização dos campos Material
+  ::ng-deep {
+    .mat-mdc-form-field {
+      .mat-mdc-text-field-wrapper {
+        background-color: #fafafa;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+
+        &:hover {
+          background-color: #f5f5f5;
+        }
+      }
+
+      &.mat-focused .mat-mdc-text-field-wrapper {
+        background-color: var(--surface-color);
+        box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+      }
+
+      .mat-mdc-form-field-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .mat-mdc-input-element {
+        color: var(--text-primary);
+        font-weight: 400;
+      }
+    }
+
+    .mat-mdc-slide-toggle {
+      .mat-mdc-slide-toggle-label {
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 1rem;
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: 8px;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    button {
+      min-width: 140px;
+      height: 48px;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      text-transform: none;
+      font-size: 0.95rem;
+      transition: var(--transition);
+
+      @media (max-width: 768px) {
+        min-width: auto;
+      }
+
+      &[color="primary"] {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        box-shadow: var(--shadow-light);
+
+        &:hover:not(:disabled) {
+          box-shadow: var(--shadow-medium);
+          transform: translateY(-1px);
+        }
+
+        &:disabled {
+          background: #e0e0e0;
+          color: #9e9e9e;
+        }
+      }
+
+      &[mat-stroked-button] {
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+
+        &:hover {
+          background: rgba(25, 118, 210, 0.04);
+          transform: translateY(-1px);
+        }
+      }
+    }
+  }
+}
+
+// Seção da tabela
+.table {
+  .table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border-color);
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    button {
+      height: 44px;
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      transition: var(--transition);
+      border: 2px solid var(--primary-color);
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      &:hover {
+        background: rgba(25, 118, 210, 0.04);
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  // Estilização da tabela Material
+  ::ng-deep {
+    .mat-mdc-table {
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-light);
+      border: 1px solid var(--border-color);
+
+      .mat-mdc-header-row {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        
+        .mat-mdc-header-cell {
+          color: var(--text-primary);
+          font-weight: 600;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          border-bottom: 2px solid var(--primary-color);
+          padding: 16px 12px;
+        }
+      }
+
+      .mat-mdc-row {
+        transition: var(--transition);
+
+        &:hover {
+          background-color: rgba(25, 118, 210, 0.02);
+        }
+
+        &:nth-child(even) {
+          background-color: rgba(0, 0, 0, 0.01);
+        }
+
+        .mat-mdc-cell {
+          color: var(--text-primary);
+          font-size: 0.9rem;
+          padding: 16px 12px;
+          border-bottom: 1px solid #f0f0f0;
+
+          button {
+            transition: var(--transition);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            margin: 0 2px;
+
+            &:hover {
+              transform: scale(1.1);
+              box-shadow: var(--shadow-light);
+            }
+
+            &[color="primary"] {
+              color: var(--primary-color);
+              
+              &:hover {
+                background: rgba(25, 118, 210, 0.1);
+              }
+            }
+
+            &[color="warn"] {
+              color: var(--error-color);
+              
+              &:hover {
+                background: rgba(244, 67, 54, 0.1);
+              }
+            }
+
+            // Estilização dos ícones nos botões
+            .icon-edit,
+            .icon-delete {
+              font-size: 14px;
+            }
+          }
+        }
+      }
+    }
+
+    .mat-mdc-paginator {
+      border-top: 2px solid var(--border-color);
+      background: #fafafa;
+      border-radius: 0 0 var(--border-radius) var(--border-radius);
+
+      .mat-mdc-paginator-page-size-label,
+      .mat-mdc-paginator-range-label {
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Badge de status
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.ok {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+
+    &::before {
+      background: #4caf50;
+    }
+  }
+
+  &.no {
+    background: linear-gradient(135deg, #ffebee, #ffcdd2);
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+
+    &::before {
+      background: #f44336;
+    }
+  }
+}
+
+// Animações e transições
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.form .card {
+  animation-delay: 0.1s;
+}
+
+.table .card {
+  animation-delay: 0.2s;
+}
+
+// Responsividade avançada
+@media (max-width: 480px) {
+  .page {
+    padding: 12px;
+    gap: 20px;
+  }
+
+  .card {
+    padding: 20px;
+    border-radius: var(--border-radius);
+
+    h2 {
+      font-size: 1.25rem;
+    }
+  }
+
+  .form .grid {
+    gap: 16px;
+  }
+
+  .table ::ng-deep {
+    .mat-mdc-table {
+      font-size: 0.8rem;
+
+      .mat-mdc-header-cell,
+      .mat-mdc-cell {
+        padding: 12px 8px;
+      }
+    }
+  }
+}
+
+// Estados de loading e interação
+.loading {
+  position: relative;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-large);
+  }
+}
+
+// Melhorias de acessibilidade
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+// Modo escuro (opcional)
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background-color: #121212;
+    --surface-color: #1e1e1e;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --border-color: #333333;
+  }
+}
+
+
+
+/* === PATCH: melhorar visibilidade do botão primário === */
+.actions button[mat-flat-button][color="primary"] {
+  color: #000000 !important;
+}
+
+.actions button[mat-flat-button][color="primary"]:disabled {
+  background: linear-gradient(135deg, #e0e0e0, #eeeeee) !important;
+  color: #424242 !important;
+  border: 1px solid #bdbdbd !important;
+  opacity: 1 !important; /* evita ficar translúcido */
+}
+/* === FIM PATCH === */
+/* Cabeçalho da tabela */
+.table .table-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spacer { flex: 1 1 auto; }
+
+/* Botão “Novo” */
+.table .table-head button[mat-flat-button][color="primary"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+/* Ícone “＋” do Novo */
+.icon-add {
+  font-size: 18px;      /* deixa o símbolo equilibrado com o texto */
+  line-height: 1;
+  display: inline-block;
+  transform: translateY(-1px); /* micro-ajuste vertical */
+}
+
+/* Hover/active/focus */
+.table .table-head button[mat-flat-button][color="primary"]:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.table .table-head button[mat-flat-button][color="primary"]:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.table .table-head button[mat-flat-button][color="primary"]:focus-visible {
+  outline: 2px solid rgba(0,0,0,.25);
+  outline-offset: 2px;
+}
+
+/* Visibilidade quando desabilitado (evita “sumir”) */
+.table .table-head button[mat-flat-button][color="primary"]:disabled {
+  background: linear-gradient(135deg, #e0e0e0, #eeeeee) !important;
+  color: #424242 !important;
+  border: 1px solid #bdbdbd !important;
+  opacity: 1 !important;
+  box-shadow: none;
+  cursor: not-allowed;
+}
