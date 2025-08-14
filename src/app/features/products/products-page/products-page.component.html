@@ -1,126 +1,168 @@
 <div class="page">
-  <!-- FORMULÁRIO (abre apenas em Novo/Editar) -->
-  <section class="card form" *ngIf="showForm">
-    <h2>{{ editingId ? 'Editar Produto' : 'Novo Produto' }}</h2>
+  <!-- FORM: reaplicado -->
+<section class="card form" *ngIf="showForm">
+  <h2>{{ editingId ? 'Editar Produto' : 'Novo Produto' }}</h2>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" class="grid">
-      <!-- Código -->
-      <mat-form-field appearance="outline">
-        <mat-label>Código</mat-label>
-        <input matInput formControlName="code" required maxlength="50" />
-        <mat-error *ngIf="form.controls.code.invalid">Informe o código</mat-error>
-      </mat-form-field>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+    <!-- Código -->
+    <mat-form-field appearance="outline">
+      <mat-label>Código</mat-label>
+      <input matInput formControlName="code" required maxlength="50" placeholder="Ex.: SKU-123" />
+      <mat-hint align="end">{{ form.value.code?.length || 0 }}/50</mat-hint>
+      <mat-error *ngIf="form.controls.code.invalid">Informe o código</mat-error>
+    </mat-form-field>
 
-      <!-- Descrição -->
-      <mat-form-field appearance="outline" class="col-span-2">
-        <mat-label>Descrição</mat-label>
-        <input matInput formControlName="description" required maxlength="255" />
-        <mat-error *ngIf="form.controls.description.invalid">Informe a descrição</mat-error>
-      </mat-form-field>
+    <!-- Descrição -->
+    <mat-form-field appearance="outline" class="wide">
+      <mat-label>Descrição</mat-label>
+      <input matInput formControlName="description" required maxlength="255" placeholder="Nome do produto" />
+      <mat-hint align="end">{{ form.value.description?.length || 0 }}/255</mat-hint>
+      <mat-error *ngIf="form.controls.description.invalid">Informe a descrição</mat-error>
+    </mat-form-field>
 
-      <!-- Departamento -->
-      <mat-form-field appearance="outline">
-        <mat-label>Departamento</mat-label>
-        <mat-select formControlName="departmentCode" required>
-          <mat-option *ngFor="let d of departments" [value]="d.code">
-            {{ d.code }} - {{ d.description }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="form.controls.departmentCode.invalid">Selecione um departamento</mat-error>
-      </mat-form-field>
+    <!-- Departamento -->
+    <mat-form-field appearance="outline">
+      <mat-label>Departamento</mat-label>
+      <mat-select formControlName="departmentCode" required>
+        <mat-option *ngFor="let d of departments" [value]="d.code">
+          {{ d.code }} - {{ d.description }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.controls.departmentCode.invalid">Selecione um departamento</mat-error>
+    </mat-form-field>
 
-      <!-- Preço -->
-      <mat-form-field appearance="outline">
-        <mat-label>Preço</mat-label>
-        <input matInput type="number" step="0.01" min="0" formControlName="price" required />
-        <mat-error *ngIf="form.controls.price.invalid">Preço inválido</mat-error>
-      </mat-form-field>
+    <!-- Preço -->
+    <mat-form-field appearance="outline">
+      <mat-label>Preço</mat-label>
+      <input matInput type="number" step="0.01" min="0" formControlName="price" required />
+      <mat-error *ngIf="form.controls.price.invalid">Preço inválido</mat-error>
+    </mat-form-field>
 
-      <!-- Status -->
-      <mat-slide-toggle formControlName="isActive">Ativo</mat-slide-toggle>
+    <!-- Status -->
+    <mat-slide-toggle formControlName="isActive">Ativo</mat-slide-toggle>
 
-      <!-- Ações -->
-      <div class="actions">
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-          {{ editingId ? 'Salvar alterações' : 'Cadastrar' }}
-        </button>
+    <!-- Ações -->
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || loading">
+        {{ editingId ? 'Salvar alterações' : 'Cadastrar' }}
+      </button>
+      <button mat-stroked-button type="button" (click)="clear()" [disabled]="loading">
+        {{ editingId ? 'Cancelar' : 'Fechar' }}
+      </button>
+    </div>
+  </form>
+</section>
 
-        <button mat-stroked-button type="button" (click)="clear()">
-          {{ editingId ? 'Cancelar' : 'Fechar' }}
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <!-- LISTAGEM -->
+  <!-- HEADER / TOOLBAR -->
   <section class="card table">
     <div class="table-head">
       <h2>Produtos</h2>
-      <span class="spacer"></span>
 
-      <!-- Novo produto -->
-      <button mat-flat-button color="primary" type="button" (click)="startCreate()">
-        <span class="icon-add">＋</span> Novo
-      </button>
+      <mat-form-field appearance="outline" class="filter">
+        <mat-label>Pesquisar</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Código, descrição..." />
+        <span matTextSuffix class="suffix">⌕</span>
+      </mat-form-field>
 
-      <!-- Atualizar listagem -->
-      <button mat-stroked-button color="primary" type="button" (click)="loadData()">
-        <span class="icon-refresh">⟳</span> Atualizar
-      </button>
+      <div class="head-actions">
+        <button mat-flat-button color="primary" type="button" (click)="startCreate()" [disabled]="loading">
+          <span class="icon-add">＋</span><span class="label">Novo</span>
+        </button>
+        <button mat-stroked-button color="primary" type="button" (click)="loadData()" [disabled]="loading">
+          <span class="icon-refresh">⟳</span><span class="label">Atualizar</span>
+        </button>
+      </div>
     </div>
 
-    <table mat-table [dataSource]="ds" matSort class="mat-elevation-z1">
-      <!-- Código -->
-      <ng-container matColumnDef="code">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
-        <td mat-cell *matCellDef="let row">{{ row.code }}</td>
-      </ng-container>
+    <!-- LISTA: MOBILE = CARDS | DESKTOP = TABELA -->
+    <ng-container *ngIf="isMobile; else desktopTable">
+      <div class="cards">
+        <mat-card class="product-card" *ngFor="let row of ds?.filteredData || []">
+          <div class="pc-row">
+            <span class="pc-label">Código</span>
+            <span class="pc-value">{{ row.code }}</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-label">Descrição</span>
+            <span class="pc-value">{{ row.description }}</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-label">Departamento</span>
+            <span class="pc-value">{{ departmentDesc(row.departmentCode) }}</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-label">Preço</span>
+            <span class="pc-value">{{ row.price | currency:'BRL':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="pc-row">
+            <span class="pc-label">Status</span>
+            <span class="pc-value">
+              <span class="badge" [class.ok]="row.isActive" [class.no]="!row.isActive">
+                {{ row.isActive ? 'Ativo' : 'Inativo' }}
+              </span>
+            </span>
+          </div>
 
-      <!-- Descrição -->
-      <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Descrição</th>
-        <td mat-cell *matCellDef="let row">{{ row.description }}</td>
-      </ng-container>
+          <div class="pc-actions">
+            <button mat-stroked-button color="primary" (click)="edit(row)">Editar</button>
+            <button mat-stroked-button color="warn" (click)="remove(row.id)">Excluir</button>
+          </div>
+        </mat-card>
+      </div>
+    </ng-container>
 
-      <!-- Departamento -->
-      <ng-container matColumnDef="department">
-        <th mat-header-cell *matHeaderCellDef>Departamento</th>
-        <td mat-cell *matCellDef="let row">{{ departmentDesc(row.departmentCode) }}</td>
-      </ng-container>
+    <ng-template #desktopTable>
+      <div class="table-scroll">
+        <table mat-table [dataSource]="ds" matSort class="mat-elevation-z1 responsive-table">
+          <!-- Código -->
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+            <td mat-cell *matCellDef="let row">{{ row.code }}</td>
+          </ng-container>
 
-      <!-- Preço -->
-      <ng-container matColumnDef="price">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Preço</th>
-        <td mat-cell *matCellDef="let row">{{ row.price | currency:'BRL':'symbol':'1.2-2' }}</td>
-      </ng-container>
+          <!-- Descrição -->
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Descrição</th>
+            <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+          </ng-container>
 
-      <!-- Ativo -->
-      <ng-container matColumnDef="isActive">
-        <th mat-header-cell *matHeaderCellDef>Ativo</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="badge" [class.ok]="row.isActive" [class.no]="!row.isActive">
-            {{ row.isActive ? 'Ativo' : 'Inativo' }}
-          </span>
-        </td>
-      </ng-container>
+          <!-- Departamento -->
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef>Departamento</th>
+            <td mat-cell *matCellDef="let row">{{ departmentDesc(row.departmentCode) }}</td>
+          </ng-container>
 
-      <!-- Ações -->
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>Ações</th>
-        <td mat-cell *matCellDef="let row">
-          <button mat-icon-button color="primary" (click)="edit(row)" title="Editar">
-            <span class="icon-edit">✏️</span>
-          </button>
-          <button mat-icon-button color="warn" (click)="remove(row.id)" title="Excluir">
-            <span class="icon-delete">🗑️</span>
-          </button>
-        </td>
-      </ng-container>
+          <!-- Preço -->
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Preço</th>
+            <td mat-cell *matCellDef="let row">{{ row.price | currency:'BRL':'symbol':'1.2-2' }}</td>
+          </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+          <!-- Ativo -->
+          <ng-container matColumnDef="isActive">
+            <th mat-header-cell *matHeaderCellDef>Ativo</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="badge" [class.ok]="row.isActive" [class.no]="!row.isActive">
+                {{ row.isActive ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
+          <!-- Ações -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="col-actions">Ações</th>
+            <td mat-cell *matCellDef="let row" class="col-actions">
+              <button mat-icon-button color="primary" (click)="edit(row)" title="Editar">✏️</button>
+              <button mat-icon-button color="warn" (click)="remove(row.id)" title="Excluir">🗑️</button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
+    </ng-template>
   </section>
 </div>

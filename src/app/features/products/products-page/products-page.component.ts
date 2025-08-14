@@ -8,7 +8,7 @@ import { ProductsService } from '../../../core/services/products.service';
 import { Department } from '../../../core/models/department';
 import { Product } from '../../../core/models/product';
 import { SnackbarService } from '../../../shared/snackbar.service';
-
+import { BreakpointObserver } from '@angular/cdk/layout';
 @Component({
   selector: 'app-products-page',
   templateUrl: './products-page.component.html',
@@ -21,7 +21,7 @@ export class ProductsPageComponent implements OnInit {
   loading = false;
   editingId: string | null = null;
   showForm = false;
-
+  isMobile = false;
   form = this.fb.nonNullable.group({
     code: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(50)]),
     description: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(255)]),
@@ -37,12 +37,16 @@ export class ProductsPageComponent implements OnInit {
     private fb: FormBuilder,
     private dept: DepartmentsService,
     private api: ProductsService,
+    private bp: BreakpointObserver,
     private sb: SnackbarService
   ) {}
 
   ngOnInit(): void {
     this.loadDeps();
     this.loadData();
+      this.bp.observe(['(max-width: 640px)']).subscribe(state => {
+    this.isMobile = state.matches;
+  });
   }
 
   loadDeps() {
@@ -119,6 +123,11 @@ export class ProductsPageComponent implements OnInit {
       error: _ => this.sb.err('Falha ao excluir')
     });
   }
+applyFilter(ev: Event) {
+  const val = (ev.target as HTMLInputElement).value || '';
+  this.ds.filter = val.trim().toLowerCase();
+  if (this.ds.paginator) this.ds.paginator.firstPage();
+}
 
   private handleErr(err: any) {
     const msg = err?.error?.message || 'Erro ao salvar. Verifique os campos.';
